@@ -3,258 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>数据表导入与查询</title>
-    <!-- 轻量级样式，干净简洁 -->
+    <title>数据查询（管理员上传）</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
-            background: #f5f9fc;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-        .card {
-            max-width: 1400px;
-            width: 100%;
-            background: white;
-            border-radius: 28px;
-            box-shadow: 0 20px 40px -12px rgba(0,20,30,0.25);
-            padding: 32px 28px;
-            transition: 0.2s;
-        }
-        h1 {
-            font-weight: 500;
-            font-size: 2rem;
-            letter-spacing: -0.4px;
-            color: #0b2b3b;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 24px;
-        }
-        h1 small {
-            font-size: 0.9rem;
-            font-weight: 400;
-            color: #3d6a7a;
-            background: #e5f0f6;
-            padding: 4px 16px;
-            border-radius: 40px;
-        }
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 16px 20px;
-            background: #f0f6fa;
-            padding: 16px 20px;
-            border-radius: 60px;
-            margin-bottom: 28px;
-        }
-        .file-upload-wrapper {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .file-upload-wrapper label {
-            background: #1f4b5e;
-            color: white;
-            padding: 8px 20px;
-            border-radius: 40px;
-            font-weight: 500;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: 0.15s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            border: none;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-        }
-        .file-upload-wrapper label:hover {
-            background: #123542;
-            transform: scale(0.97);
-        }
-        .file-upload-wrapper input[type="file"] {
-            position: absolute;
-            left: 0;
-            top: 0;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-        .file-status {
-            font-size: 0.9rem;
-            color: #1f4b5e;
-            background: white;
-            padding: 4px 16px;
-            border-radius: 40px;
-            border: 1px solid #bfd7e3;
-            max-width: 240px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .search-area {
-            display: flex;
-            flex: 1 1 280px;
-            align-items: center;
-            gap: 10px;
-            background: white;
-            padding: 2px 2px 2px 18px;
-            border-radius: 60px;
-            border: 1px solid #cbdde8;
-            transition: 0.2s;
-        }
-        .search-area:focus-within {
-            border-color: #1f4b5e;
-            box-shadow: 0 0 0 3px rgba(26, 85, 110, 0.2);
-        }
-        .search-area input {
-            border: none;
-            outline: none;
-            background: transparent;
-            padding: 10px 0;
-            font-size: 0.95rem;
-            width: 100%;
-            min-width: 120px;
-            color: #0b2b3b;
-        }
-        .search-area input::placeholder {
-            color: #7f9dad;
-        }
-        .search-area button {
-            background: #1f4b5e;
-            border: none;
-            color: white;
-            padding: 8px 22px;
-            border-radius: 40px;
-            font-weight: 500;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: 0.15s;
-            white-space: nowrap;
-        }
-        .search-area button:hover {
-            background: #123542;
-        }
-        .clear-btn {
-            background: transparent;
-            border: 1px solid #b0ccdb;
-            color: #1f4b5e;
-            padding: 6px 18px;
-            border-radius: 40px;
-            font-weight: 500;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: 0.15s;
-            white-space: nowrap;
-        }
-        .clear-btn:hover {
-            background: #dce9f2;
-        }
-        .table-wrapper {
-            overflow-x: auto;
-            border-radius: 20px;
-            border: 1px solid #e3eef5;
-            background: white;
-            margin-top: 6px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-            min-width: 400px;
-        }
-        th {
-            background: #eaf2f8;
-            color: #153d4e;
-            font-weight: 600;
-            padding: 16px 16px;
-            text-align: left;
-            border-bottom: 2px solid #c8dde9;
-            white-space: nowrap;
-            position: sticky;
-            top: 0;
-            z-index: 2;
-        }
-        td {
-            padding: 13px 16px;
-            border-bottom: 1px solid #e0ecf3;
-            color: #1a3340;
-            word-break: break-word;
-        }
-        tr:last-child td {
-            border-bottom: none;
-        }
-        tr:hover td {
-            background: #f7fbfe;
-        }
-        .empty-state {
-            padding: 60px 20px;
-            text-align: center;
-            color: #5f7e8e;
-            font-size: 1rem;
-        }
-        .empty-state span {
-            display: block;
-            font-size: 2.8rem;
-            margin-bottom: 12px;
-        }
-        .stats {
-            margin-top: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            font-size: 0.9rem;
-            color: #1f4b5e;
-            background: #f0f6fa;
-            padding: 10px 20px;
-            border-radius: 60px;
-        }
-        .stats .count {
-            background: white;
-            padding: 2px 16px;
-            border-radius: 40px;
-            font-weight: 500;
-        }
-        .footer-note {
-            opacity: 0.6;
-            font-size: 0.8rem;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Roboto, system-ui, sans-serif; background: #f5f9fc; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .card { max-width: 1000px; width: 100%; background: white; border-radius: 28px; box-shadow: 0 20px 40px -12px rgba(0,20,30,0.25); padding: 32px 28px; }
+        h1 { font-weight: 500; font-size: 2rem; color: #0b2b3b; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+        h1 small { font-size: 0.9rem; font-weight: 400; color: #3d6a7a; background: #e5f0f6; padding: 4px 16px; border-radius: 40px; }
+        .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; background: #f0f6fa; padding: 16px 20px; border-radius: 60px; margin-bottom: 28px; }
+        .admin-area { display: flex; align-items: center; gap: 12px; background: white; padding: 4px 16px 4px 20px; border-radius: 60px; border: 2px solid #ffc107; }
+        .admin-area label { font-weight: 600; color: #856404; font-size: 0.85rem; }
+        .admin-area input { border: none; outline: none; background: transparent; padding: 8px 4px; font-size: 0.9rem; width: 100px; color: #0b2b3b; }
+        .admin-area input:focus { border-bottom: 2px solid #1f4b5e; }
+        .admin-area button { background: #ffc107; border: none; color: #856404; padding: 6px 16px; border-radius: 40px; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+        .admin-area button:hover { background: #e0a800; }
+        .admin-area .status { font-size: 0.8rem; font-weight: 500; }
+        .status.ok { color: #155724; }
+        .status.err { color: #721c24; }
+        .file-upload-wrapper { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+        .file-upload-wrapper label { background: #1f4b5e; color: white; padding: 8px 20px; border-radius: 40px; font-weight: 500; font-size: 0.9rem; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 8px; border: none; }
+        .file-upload-wrapper label:hover { background: #123542; transform: scale(0.97); }
+        .file-upload-wrapper input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+        .file-status { font-size: 0.9rem; color: #1f4b5e; background: white; padding: 4px 16px; border-radius: 40px; border: 1px solid #bfd7e3; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .search-area { display: flex; flex: 1 1 280px; align-items: center; gap: 10px; background: white; padding: 2px 2px 2px 18px; border-radius: 60px; border: 1px solid #cbdde8; transition: 0.2s; }
+        .search-area:focus-within { border-color: #1f4b5e; box-shadow: 0 0 0 3px rgba(26, 85, 110, 0.2); }
+        .search-area input { border: none; outline: none; background: transparent; padding: 10px 0; font-size: 0.95rem; width: 100%; min-width: 120px; color: #0b2b3b; }
+        .search-area input::placeholder { color: #7f9dad; }
+        .search-area button { background: #1f4b5e; border: none; color: white; padding: 8px 22px; border-radius: 40px; font-weight: 500; font-size: 0.9rem; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+        .search-area button:hover { background: #123542; }
+        .clear-btn { background: transparent; border: 1px solid #b0ccdb; color: #1f4b5e; padding: 6px 18px; border-radius: 40px; font-weight: 500; font-size: 0.85rem; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+        .clear-btn:hover { background: #dce9f2; }
+        .table-wrapper { overflow-x: auto; border-radius: 20px; border: 1px solid #e3eef5; background: white; margin-top: 6px; max-height: 600px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 300px; border: 2px solid #2c3e50; }
+        td { padding: 12px 16px; border: 1px solid #2c3e50; color: #1a3340; word-break: break-word; }
+        tr:last-child td { border-bottom: 1px solid #2c3e50; }
+        tr:hover td { background: #f7fbfe; }
+        .empty-state { padding: 60px 20px; text-align: center; color: #5f7e8e; font-size: 1rem; }
+        .empty-state span { display: block; font-size: 2.8rem; margin-bottom: 12px; }
+        .stats { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.9rem; color: #1f4b5e; background: #f0f6fa; padding: 10px 20px; border-radius: 60px; }
+        .stats .count { background: white; padding: 2px 16px; border-radius: 40px; font-weight: 500; }
+        .footer-note { opacity: 0.6; font-size: 0.8rem; }
+        .info { background: #d1ecf1; color: #0c5460; padding: 8px 16px; border-radius: 40px; font-size: 0.85rem; border: 1px solid #bee5eb; margin-bottom: 12px; }
+        .empty-cell { color: #ccc; font-style: italic; }
+        .hidden { display: none !important; }
         @media (max-width: 650px) {
             .card { padding: 20px 16px; }
             .toolbar { border-radius: 28px; flex-direction: column; align-items: stretch; }
             .search-area { flex: 1; }
             .file-status { max-width: 100%; }
+            .admin-area { flex-wrap: wrap; justify-content: center; }
         }
     </style>
 </head>
 <body>
-
 <div class="card">
-    <h1>
-        📊 数据查询
-        <small>导入 · 筛选</small>
-    </h1>
-
+    <h1>🔍 数据查询 <small>管理员上传 · 用户查询</small></h1>
     <div class="toolbar">
-        <div class="file-upload-wrapper">
+        <!-- 管理员验证区域 -->
+        <div class="admin-area" id="adminArea">
+            <label for="adminPwd">🔑 管理</label>
+            <input type="password" id="adminPwd" placeholder="请输入密码">
+            <button id="adminBtn">验证</button>
+            <span class="status" id="adminStatus">未授权</span>
+        </div>
+
+        <!-- 上传区域（默认隐藏，管理员验证后显示） -->
+        <div class="file-upload-wrapper hidden" id="uploadWrapper">
             <label for="fileInput">📁 导入数据</label>
             <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
         </div>
-        <span class="file-status" id="fileStatus">未导入文件</span>
+        <span class="file-status" id="fileStatus">未导入</span>
 
         <div class="search-area">
             <input type="text" id="searchInput" placeholder="🔍 输入关键词查询..." autocomplete="off">
@@ -262,293 +80,293 @@
             <button class="clear-btn" id="clearBtn">清除</button>
         </div>
     </div>
-
-    <!-- 表格容器 -->
+    <div id="infoBar" class="info" style="display:none;"></div>
     <div class="table-wrapper" id="tableWrapper">
         <table id="dataTable">
-            <thead id="tableHead">
-                <tr><th colspan="1">暂无数据 — 请导入表格</th></tr>
-            </thead>
-            <tbody id="tableBody">
-                <tr><td class="empty-state" colspan="1"><span>📂</span> 支持 CSV / Excel 文件</td></tr>
-            </tbody>
+            <tbody id="tableBody"><tr><td class="empty-state" colspan="6"><span>🔎</span> 导入文件后，输入关键词搜索所有Sheet</td></tr></tbody>
         </table>
     </div>
-
     <div class="stats" id="statsBar">
-        <span>📋 总行数: <span class="count" id="totalCount">0</span></span>
-        <span>🔎 显示: <span class="count" id="displayCount">0</span></span>
-        <span class="footer-note">查询不区分大小写，匹配所有列</span>
+        <span>📋 匹配行数: <span class="count" id="totalCount">0</span></span>
+        <span>🔎 当前显示: <span class="count" id="displayCount">0</span></span>
+        <span class="footer-note">显示匹配行的第2~6列数据</span>
     </div>
 </div>
 
-<!-- 使用 SheetJS 解析 Excel -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 <script>
     (function() {
+        // ---------- 权限控制 ----------
+        const ADMIN_PASSWORD = 'admin123';  // ★ 请修改为您自己的密码 ★
+        let isAdmin = false;
+
+        const adminPwdInput = document.getElementById('adminPwd');
+        const adminBtn = document.getElementById('adminBtn');
+        const adminStatus = document.getElementById('adminStatus');
+        const uploadWrapper = document.getElementById('uploadWrapper');
+
+        // 验证管理员
+        adminBtn.addEventListener('click', function() {
+            const pwd = adminPwdInput.value.trim();
+            if (pwd === ADMIN_PASSWORD) {
+                isAdmin = true;
+                adminStatus.textContent = '✅ 已授权';
+                adminStatus.className = 'status ok';
+                uploadWrapper.classList.remove('hidden');
+                adminPwdInput.value = '';
+                adminPwdInput.disabled = true;
+                adminBtn.textContent = '已授权';
+                adminBtn.style.opacity = '0.6';
+                adminBtn.style.cursor = 'default';
+            } else {
+                isAdmin = false;
+                adminStatus.textContent = '❌ 密码错误';
+                adminStatus.className = 'status err';
+                uploadWrapper.classList.add('hidden');
+                setTimeout(() => {
+                    adminStatus.textContent = '未授权';
+                    adminStatus.className = 'status';
+                }, 2000);
+            }
+        });
+
+        // 回车验证
+        adminPwdInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                adminBtn.click();
+            }
+        });
+
         // ---------- DOM 引用 ----------
         const fileInput = document.getElementById('fileInput');
         const fileStatus = document.getElementById('fileStatus');
         const searchInput = document.getElementById('searchInput');
         const searchBtn = document.getElementById('searchBtn');
         const clearBtn = document.getElementById('clearBtn');
-        const tableHead = document.getElementById('tableHead');
         const tableBody = document.getElementById('tableBody');
         const totalCountEl = document.getElementById('totalCount');
         const displayCountEl = document.getElementById('displayCount');
+        const infoBar = document.getElementById('infoBar');
 
-        // ---------- 状态 ----------
-        let fullData = [];           // 原始数据 (数组对象)
-        let headers = [];            // 列名
-        let currentDisplay = [];     // 当前展示的数据 (筛选后)
+        // ---------- 数据 ----------
+        let allSheetsData = {};
+        let sheetNames = [];
+        const DISPLAY_COL_INDEXES = [1, 2, 3, 4, 5];
+        const TOTAL_COLS = 6;
 
-        // ---------- 辅助: 渲染表格 ----------
-        function renderTable(dataArray, headerList) {
-            // 清空
-            tableHead.innerHTML = '';
-            tableBody.innerHTML = '';
+        // ---------- 读取所有单元格 ----------
+        function readAllCellsRaw(sheet) {
+            const cellRefs = Object.keys(sheet).filter(key => !key.startsWith('!'));
+            if (cellRefs.length === 0) return [];
 
-            if (!dataArray || dataArray.length === 0) {
-                // 无数据展示空状态
-                const colSpan = headerList.length || 1;
-                const emptyRow = document.createElement('tr');
-                emptyRow.innerHTML = `<td class="empty-state" colspan="${colSpan}"><span>📭</span> 没有匹配的记录</td>`;
-                tableBody.appendChild(emptyRow);
-                // 表头仍然显示列名（如果有）
-                if (headerList.length) {
-                    const headRow = document.createElement('tr');
-                    headerList.forEach(h => {
-                        const th = document.createElement('th');
-                        th.textContent = h;
-                        headRow.appendChild(th);
-                    });
-                    tableHead.appendChild(headRow);
-                } else {
-                    const th = document.createElement('th');
-                    th.textContent = '暂无列';
-                    tableHead.appendChild(th);
+            let maxRow = 0, maxCol = 0;
+            const cellMap = {};
+            cellRefs.forEach(ref => {
+                const cell = XLSX.utils.decode_cell(ref);
+                const r = cell.r, c = cell.c;
+                if (r > maxRow) maxRow = r;
+                if (c > maxCol) maxCol = c;
+                cellMap[ref] = sheet[ref];
+            });
+
+            if (sheet['!merges']) {
+                sheet['!merges'].forEach(range => {
+                    const startRow = range.s.r, endRow = range.e.r;
+                    const startCol = range.s.c, endCol = range.e.c;
+                    const topLeftRef = XLSX.utils.encode_cell({ r: startRow, c: startCol });
+                    const topLeftCell = cellMap[topLeftRef];
+                    if (!topLeftCell) return;
+                    const value = topLeftCell.v;
+                    for (let r = startRow; r <= endRow; r++) {
+                        for (let c = startCol; c <= endCol; c++) {
+                            const ref = XLSX.utils.encode_cell({ r, c });
+                            if (!cellMap[ref] || cellMap[ref].v === undefined || cellMap[ref].v === null || cellMap[ref].v === '') {
+                                cellMap[ref] = { v: value };
+                            }
+                        }
+                    }
+                });
+            }
+
+            Object.keys(cellMap).forEach(ref => {
+                const cell = XLSX.utils.decode_cell(ref);
+                if (cell.c > maxCol) maxCol = cell.c;
+            });
+
+            const rows = [];
+            for (let r = 0; r <= maxRow; r++) {
+                rows[r] = [];
+                for (let c = 0; c <= maxCol; c++) {
+                    const ref = XLSX.utils.encode_cell({ r, c });
+                    const cell = cellMap[ref];
+                    rows[r][c] = (cell && cell.v !== undefined && cell.v !== null) ? cell.v : '';
                 }
-                // 更新计数
-                totalCountEl.textContent = fullData.length;
+            }
+            return rows;
+        }
+
+        // ---------- 渲染结果 ----------
+        function renderResults(results) {
+            tableBody.innerHTML = '';
+            if (!results || results.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = TOTAL_COLS;
+                td.className = 'empty-state';
+                td.innerHTML = '<span>🔎</span> 未找到匹配的记录，请尝试其他关键词';
+                tr.appendChild(td);
+                tableBody.appendChild(tr);
+                totalCountEl.textContent = 0;
                 displayCountEl.textContent = 0;
                 return;
             }
 
-            // ---------- 构建表头 ----------
-            const headRow = document.createElement('tr');
-            headerList.forEach(h => {
-                const th = document.createElement('th');
-                th.textContent = h;
-                headRow.appendChild(th);
-            });
-            tableHead.appendChild(headRow);
-
-            // ---------- 构建表体 ----------
-            dataArray.forEach(row => {
+            results.forEach(item => {
                 const tr = document.createElement('tr');
-                headerList.forEach(h => {
+                const tdSheet = document.createElement('td');
+                tdSheet.textContent = item.sheet;
+                tdSheet.style.fontWeight = 'bold';
+                tdSheet.style.color = '#1f4b5e';
+                tr.appendChild(tdSheet);
+
+                const row = item.rowData;
+                DISPLAY_COL_INDEXES.forEach(idx => {
                     const td = document.createElement('td');
-                    let val = row[h];
-                    // 处理 null / undefined / 对象
-                    if (val === null || val === undefined) val = '';
-                    else if (typeof val === 'object') val = JSON.stringify(val);
+                    let val = (idx < row.length && row[idx] !== undefined && row[idx] !== null) ? row[idx] : '';
+                    if (typeof val === 'object') val = JSON.stringify(val);
                     td.textContent = val;
+                    if (val === '') {
+                        td.style.color = '#bbb';
+                        td.style.fontStyle = 'italic';
+                    }
                     tr.appendChild(td);
                 });
                 tableBody.appendChild(tr);
             });
 
-            // 更新计数
-            totalCountEl.textContent = fullData.length;
-            displayCountEl.textContent = dataArray.length;
+            totalCountEl.textContent = results.length;
+            displayCountEl.textContent = results.length;
         }
 
-        // ---------- 执行查询 (基于 fullData 和 headers) ----------
+        // ---------- 查询 ----------
         function performSearch() {
             const keyword = searchInput.value.trim();
             if (!keyword) {
-                // 无关键词，显示全部
-                currentDisplay = fullData.slice(); // 拷贝
-                renderTable(currentDisplay, headers);
+                renderResults([]);
+                infoBar.textContent = '💡 请输入关键词进行查询';
+                infoBar.style.display = 'block';
                 return;
             }
 
-            // 转为小写，不区分大小写
             const lowerKeyword = keyword.toLowerCase();
-
-            // 在所有行中搜索 (行对象)
-            const filtered = fullData.filter(row => {
-                // 遍历所有列的值
-                for (const h of headers) {
-                    let val = row[h];
-                    if (val === null || val === undefined) continue;
-                    // 转为字符串比较
-                    const str = String(val).toLowerCase();
-                    if (str.includes(lowerKeyword)) {
-                        return true;
+            const results = [];
+            sheetNames.forEach(sheetName => {
+                const rows = allSheetsData[sheetName];
+                if (!rows) return;
+                rows.forEach(row => {
+                    let matched = false;
+                    for (let c = 0; c < row.length; c++) {
+                        const val = row[c];
+                        if (val !== undefined && val !== null && String(val).toLowerCase().includes(lowerKeyword)) {
+                            matched = true;
+                            break;
+                        }
                     }
-                }
-                return false;
+                    if (matched) {
+                        results.push({ sheet: sheetName, rowData: row.slice() });
+                    }
+                });
             });
 
-            currentDisplay = filtered;
-            renderTable(currentDisplay, headers);
+            renderResults(results);
+            infoBar.textContent = results.length > 0 ? `✅ 找到 ${results.length} 条匹配记录` : '🔍 未找到匹配结果';
+            infoBar.style.display = 'block';
         }
 
-        // ---------- 加载数据 (从 Array<Array> 或 对象数组) ----------
-        function loadData(rows, headerRow) {
-            if (!rows || rows.length === 0) {
-                // 空数据
-                fullData = [];
-                headers = headerRow || [];
-                currentDisplay = [];
-                renderTable([], headers);
-                fileStatus.textContent = '已导入 (空数据)';
+        function resetSearch() {
+            searchInput.value = '';
+            renderResults([]);
+            infoBar.textContent = '💡 已清除，请输入关键词查询';
+            infoBar.style.display = 'block';
+        }
+
+        // ---------- 加载文件 ----------
+        function loadAllSheets(workbook) {
+            allSheetsData = {};
+            sheetNames = [];
+            workbook.SheetNames.forEach(name => {
+                const sheet = workbook.Sheets[name];
+                const data = readAllCellsRaw(sheet);
+                if (data && data.length > 0) {
+                    allSheetsData[name] = data;
+                    sheetNames.push(name);
+                }
+            });
+            if (sheetNames.length === 0) {
+                fileStatus.textContent = '无有效数据';
                 return;
             }
-
-            // 如果 headerRow 存在，则使用它作为列名；否则使用第一行作为列名
-            let actualHeaders = [];
-            let dataRows = [];
-
-            if (headerRow) {
-                actualHeaders = headerRow.map(col => String(col).trim() || `列${headerRow.indexOf(col)+1}`);
-                dataRows = rows;
-            } else {
-                // 默认: 第一行作为 header
-                const firstRow = rows[0];
-                actualHeaders = firstRow.map(col => String(col).trim() || `列${firstRow.indexOf(col)+1}`);
-                dataRows = rows.slice(1);
-            }
-
-            // 转换为对象数组 (以 header 为 key)
-            const objArray = dataRows.map(row => {
-                const obj = {};
-                actualHeaders.forEach((h, idx) => {
-                    obj[h] = (row[idx] !== undefined) ? row[idx] : '';
-                });
-                return obj;
-            });
-
-            fullData = objArray;
-            headers = actualHeaders;
-            currentDisplay = fullData.slice(); // 显示全部
-
-            renderTable(currentDisplay, headers);
-            fileStatus.textContent = `已导入: ${fullData.length} 行, ${headers.length} 列`;
+            fileStatus.textContent = `✅ 已导入 ${sheetNames.length} 个 Sheet`;
+            infoBar.textContent = `📊 数据就绪，共 ${sheetNames.length} 个 Sheet，请输入关键词查询`;
+            infoBar.style.display = 'block';
+            renderResults([]);
         }
 
-        // ---------- 从 File 读取 (CSV / Excel) ----------
+        // ---------- 文件处理 ----------
         function handleFile(file) {
             const reader = new FileReader();
-            const fileExtension = file.name.split('.').pop().toLowerCase();
-
-            // 处理 CSV 用文本方式，Excel 用二进制
-            if (fileExtension === 'csv') {
-                reader.onload = function(e) {
-                    try {
-                        const text = e.target.result;
-                        // 按行拆分，处理可能包含逗号/引号 —— 简易版 (使用 sheetjs 统一解析更稳健)
-                        // 但为了统一，改用 XLSX 读取 CSV (更可靠)
-                        const workbook = XLSX.read(text, { type: 'string', raw: true });
-                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                        const json = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-                        if (json.length > 0) {
-                            const headerRow = json[0];
-                            const dataRows = json.slice(1);
-                            loadData(dataRows, headerRow);
-                        } else {
-                            loadData([], []);
-                        }
-                    } catch (err) {
-                        alert('CSV 解析失败: ' + err.message);
-                        console.error(err);
-                    }
-                };
-                reader.readAsText(file, 'UTF-8');
-                return;
-            }
-
-            // Excel (.xlsx, .xls)
+            const ext = file.name.split('.').pop().toLowerCase();
             reader.onload = function(e) {
                 try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array', raw: true });
-                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                    // 以二维数组形式获取 (包含 header)
-                    const json = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-                    if (json.length > 0) {
-                        const headerRow = json[0];
-                        const dataRows = json.slice(1);
-                        loadData(dataRows, headerRow);
+                    let workbook;
+                    if (ext === 'csv') {
+                        workbook = XLSX.read(e.target.result, { type: 'string', raw: true });
                     } else {
-                        loadData([], []);
+                        workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array', raw: true });
                     }
+                    loadAllSheets(workbook);
                 } catch (err) {
-                    alert('Excel 解析失败: ' + err.message);
+                    alert('解析失败: ' + err.message);
                     console.error(err);
                 }
             };
-            reader.readAsArrayBuffer(file);
-        }
-
-        // ---------- 重置 / 清除查询 ----------
-        function resetSearch() {
-            searchInput.value = '';
-            currentDisplay = fullData.slice();
-            renderTable(currentDisplay, headers);
+            if (ext === 'csv') reader.readAsText(file, 'UTF-8');
+            else reader.readAsArrayBuffer(file);
         }
 
         // ---------- 事件绑定 ----------
-        // 文件导入
         fileInput.addEventListener('change', function(e) {
-            const file = this.files[0];
-            if (!file) {
-                fileStatus.textContent = '未选择文件';
+            if (!isAdmin) {
+                alert('请先验证管理员身份！');
+                this.value = '';
                 return;
             }
-            // 检查扩展名
+            const file = this.files[0];
+            if (!file) { fileStatus.textContent = '未选择'; return; }
             const ext = file.name.split('.').pop().toLowerCase();
             if (!['csv', 'xlsx', 'xls'].includes(ext)) {
-                alert('请上传 CSV 或 Excel 文件 (.csv, .xlsx, .xls)');
-                fileInput.value = '';
-                fileStatus.textContent = '不支持的文件格式';
+                alert('请上传 CSV 或 Excel 文件');
+                this.value = '';
+                fileStatus.textContent = '不支持';
                 return;
             }
             fileStatus.textContent = `📎 ${file.name}`;
             handleFile(file);
-            // 清空 input 以便重复上传同一个文件 (change 事件触发)
-            // 但是不能直接 value='' 否则不会触发 change，保留即可
         });
 
-        // 查询按钮
         searchBtn.addEventListener('click', performSearch);
-
-        // 回车查询
         searchInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                performSearch();
-            }
+            if (e.key === 'Enter') { e.preventDefault(); performSearch(); }
         });
+        clearBtn.addEventListener('click', resetSearch);
 
-        // 清除按钮
-        clearBtn.addEventListener('click', function() {
-            resetSearch();
-            // 也可清空搜索框
-            searchInput.value = '';
-        });
-
-        // ---------- 额外: 拖拽/默认示例(没有预置数据) ----------
-        // 页面加载时显示空状态 (已在html中)
-        // 但需要初始化计数
+        // 初始化
+        renderResults([]);
         totalCountEl.textContent = 0;
         displayCountEl.textContent = 0;
-
-        // 如果用户想快速测试，可以提供一个小提示，但是不内置数据
-        console.log('数据表查询已就绪 — 导入 CSV / Excel 开始查询');
+        uploadWrapper.classList.add('hidden');
     })();
 </script>
-
 </body>
 </html>
